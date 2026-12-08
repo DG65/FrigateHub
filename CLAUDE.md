@@ -115,6 +115,9 @@
 - Licht bei Erkennung (0.23.0): `libs/FrigateHubLicht.php` + Trait `FrigateHubKameraLicht`. Kameralicht über ISAPI `supplementLight` (Annke I91DQ live 12.11.: Modi eventIntelligence/colorVuWhiteLight/irLight/close, PUT ganzer XML-Inhalt mit neuem Modus, Digest). Zoom NICHT über ISAPI-PTZCtrl (500), aber über ONVIF: Frigate meldet `zoom`/`focus` (12.11. live; Datenblatt: Motor-Varioobjektiv 2,8–12 mm). Keine Sirene/kein Blitzlicht beim Dome I91DQ (AudioAlarm/whiteLightAlarm notSupport). Kamerazugang aus `/api/config/raw` (go2rtc braucht `/` im Passwort als `%2F`). Standort-Modul `{45E97A63-…}` Variable `IsDay`.
 - Kachel-Farbschema (0.23.1): `farbschema()` in beiden module.html liest `--card-color`/`--content-color` (SUITE.md Stolperstein 30, Vorlage RoboHub 0.37.6), Klasse `hell` auf `<html>`; `prefers-color-scheme` nur Rückfall.
 - Übersichtskachel (0.24.0): Server-module.html mit Raster, Großansicht, Zeitleiste; holt alles über die Kamera-Hooks (`FRIG_KachelZugang()` → hook/k/video, `?zeitleiste=von-bis` ≤ 26 h, `?zeitraum=` für Wiedergabe, `?webrtc=1`). Logik `libs/FrigateHubZeitleiste.php`. Live 15.11.: 26 h Daueraufnahme ~9300 Teilstücke/3,3 MB/0,4 s → Kachel lädt beim Folgen nur das Ende nach. Stufen 2 („Person folgen“) und 3 (Vorlagen/Bausteine) offen.
+- Schnee auf PV (0.37.0): `libs/FrigateHubPvSchnee.php` + Trait `FrigateHubKameraPvSchnee`, Fläche = Frigate-Zone (`PvZone`),
+  Vertrag `observation` 1.0 über `FRIGS_GetObservations()` (Array, nur `snow_pv`), Konsument PV-Prognose (Build 167,
+  `snowObservation()`). Schwellen (Weiß ≥ 150/Buntheit ≤ 40, 20 %/60 %) NICHT an echten Schneebildern gemessen.
 - Schalter: `RequestAction` sendet `…/set` (QoS 0, nie retain) und setzt den Wert NICHT; der kommt
   über `…/state`. Ident→Schlüssel im Attribut `Schalter`.
 

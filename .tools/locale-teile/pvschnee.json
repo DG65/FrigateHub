@@ -1,0 +1,23 @@
+{
+  "Snow on PV modules": "Schnee auf PV-Modulen",
+  "clear": "frei",
+  "partly covered": "teilweise bedeckt",
+  "covered": "bedeckt",
+  "ℹ️ Choose a Frigate zone around the PV modules first.": "ℹ️ Zuerst eine Frigate-Zone um die PV-Module wählen.",
+  "⛔ Symcon has no image functions (PHP extension GD) — the check is not possible.": "⛔ Symcon hat keine Bildfunktionen (PHP-Erweiterung GD) — die Prüfung ist nicht möglich.",
+  "⛔ Frigate has no zone \"%s\" with usable coordinates for this camera.": "⛔ Frigate hat für diese Kamera keine Zone „%s“ mit brauchbaren Koordinaten.",
+  "no image from Frigate": "kein Bild von Frigate",
+  "infrared image (night)": "Infrarotbild (Nacht)",
+  "too dark": "zu dunkel",
+  "%s: not assessable (%s) — no observation until the next daylight check.": "%s: nicht beurteilbar (%s) — keine Beobachtung bis zur nächsten Prüfung bei Tageslicht.",
+  "%s: modules %s (white share %s %%, certainty %s).": "%s: Module %s (Weißanteil %s %%, Sicherheit %s).",
+  "(off)": "(aus)",
+  "Not checked yet.": "Noch nicht geprüft.",
+  "❄️  Snow on PV modules": "❄️  Schnee auf PV-Modulen",
+  "For cameras that see PV modules: reports whether snow lies on them (clear / partly / covered). Other modules can use it, e.g. the PV forecast via FRIGS_GetObservations of the server instance.": "Für Kameras, die PV-Module sehen: meldet, ob Schnee darauf liegt (frei / teilweise / bedeckt). Andere Module können das nutzen, z. B. die PV-Prognose über FRIGS_GetObservations der Server-Instanz.",
+  "PV modules: Frigate zone": "PV-Module: Frigate-Zone",
+  "Draw a zone tightly around the modules in Frigate (Settings → Masks/Zones, no objects needed), then \"Query state now\" here and select it.": "In Frigate eine Zone eng um die Module zeichnen (Einstellungen → Masken/Zonen, ohne Objekte), dann hier „Zustand jetzt abfragen“ und die Zone auswählen.",
+  "Checked every 5 minutes, only in the color image with enough light. At night (infrared) and at dusk there is no observation — it is missing rather than reporting \"clear\". The thresholds are cautious defaults and not yet verified on real snow images; feedback with a picture is very welcome in the forum.": "Geprüft wird alle 5 Minuten, nur im Farbbild bei ausreichend Licht. Nachts (Infrarot) und in der Dämmerung gibt es keine Beobachtung — sie fehlt dann, statt „frei“ zu melden. Die Schwellen sind vorsichtige Standardwerte und noch nicht an echten Schneebildern geprüft; Rückmeldungen mit Bild sind im Forum sehr willkommen.",
+  "• ❄️ New: snow on PV modules. Draw a zone around the modules in Frigate and select it in the panel “Snow on PV modules” — the camera reports clear, partly covered or covered (daylight only). Other modules such as the PV forecast read it via FRIGS_GetObservations.": "• ❄️ Neu: Schnee auf PV-Modulen. In Frigate eine Zone um die Module zeichnen und im Panel „Schnee auf PV-Modulen“ auswählen — die Kamera meldet frei, teilweise bedeckt oder bedeckt (nur bei Tageslicht). Andere Module wie die PV-Prognose lesen das über FRIGS_GetObservations.",
+  "💬 Does one of your cameras see PV modules? Please tell me in the forum whether “Snow on PV modules” matches reality — a picture of a snowy roof helps most to check the thresholds.": "💬 Sieht eine deiner Kameras PV-Module? Erzähl mir gern im Forum, ob „Schnee auf PV-Modulen“ zur Wirklichkeit passt — ein Bild vom verschneiten Dach hilft am meisten, die Schwellen zu prüfen."
+}

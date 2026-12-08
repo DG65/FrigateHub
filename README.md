@@ -268,6 +268,35 @@ benachbarten Stunden und vergleicht dabei nur das Muster — Helligkeit und Kont
 Dämmerung, Gegenlicht). Infrarotbilder werden darauf nicht geprüft. Erst drei auffällige Prüfungen in
 Folge melden. Nach einem gewollten Umbau „Ansicht neu lernen".
 
+## Schnee auf PV-Modulen (ab 0.37)
+
+Für Kameras, die PV-Module sehen. In Frigate eine **Zone eng um die Module** zeichnen (Einstellungen →
+Masken/Zonen, Objekte braucht sie keine), in der Kamera-Instanz „Zustand jetzt abfragen“ und im Panel
+„❄️ Schnee auf PV-Modulen“ die Zone wählen. Die Variable **„Schnee auf PV-Modulen“** zeigt frei,
+teilweise bedeckt oder bedeckt.
+
+- Geprüft wird alle 5 Minuten am Livebild: Anteil heller, farbloser Pixel in der Zone (Module sind
+  dunkel, Schnee weiß). Ab 20 % teilweise, ab 60 % bedeckt; ein Wechsel braucht zwei gleiche Prüfungen
+  in Folge (gegen Spiegelungen, Vögel).
+- **Nur bei Tageslicht im Farbbild.** Nachts (Infrarot) und in der Dämmerung gibt es keine Beobachtung.
+  Die Variable behält dann ihren letzten Wert, für andere Module fehlt die Beobachtung nach 15 Minuten.
+- **Noch nicht an echten Schneebildern geprüft.** Die Schwellen sind vorsichtige Standardwerte. Rückmeldungen
+  mit Bild sind im Forum sehr willkommen.
+
+**Für andere Module:** `FRIGS_GetObservations($id)` der Server-Instanz liefert die Beobachtungen aller
+Kameras, rein lesend (Vertrag `observation` 1.0):
+
+```text
+contractVersion "1.0", updatedAt,
+areas:        [{areaId (stabil), areaType "pv_modules", name (Zone), instanceID}],
+observations: [{code "snow_pv", value 0|1|2 (frei/teilweise/bedeckt), confidence 0..1,
+                since, checkedAt, validUntil (Prüfung + 15 min), source "bild", calibrated false,
+                clearedAt (nur bei 0 nach einer Bedeckung), perArea [...]}]
+```
+
+Fehlt `snow_pv`, ist der Zustand unbekannt (Nacht, Kamera weg), nicht „frei“. Bei mehreren Flächen zählt
+die höchste Bedeckung. Die PV-Prognose (NRG-Stack) nutzt das, wenn man es dort einschaltet.
+
 ## Roboter im Bild
 
 Ein Mähroboter draußen oder ein Saugroboter drinnen wird von Frigate oft als Tier oder Mensch erkannt.

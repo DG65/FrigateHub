@@ -11,6 +11,7 @@ require_once __DIR__ . '/../libs/FrigateHubWebhook.php';
 require_once __DIR__ . '/../libs/FrigateHubPush.php';
 require_once __DIR__ . '/../libs/FrigateHubWaechter.php';
 require_once __DIR__ . '/../libs/FrigateHubFolgen.php';
+require_once __DIR__ . '/../libs/FrigateHubPvSchnee.php';
 
 /**
  * Der Frigate-Server selbst: erreichbar, Version (mit Hinweis auf eine neuere), Laufzeit,
@@ -321,6 +322,45 @@ class FrigateHubServer extends IPSModule
             ];
         }
         return $kameras;
+    }
+
+    /** Vertragsversion von FRIGS_GetObservations() (Vertrag `observation`, Major nur bei Bruch erhöhen). */
+    public const VERTRAG_BEOBACHTUNG = '1.0';
+
+    /**
+     * FRIGS_GetObservations($id): Umweltbeobachtungen der Kameras dieser Frigate-Instanz, rein lesend
+     * (Vertrag `observation` 1.0, Konzept FrigateHub-Umweltbeobachtung 8.2). Bisher nur Code `snow_pv`
+     * (Schnee auf PV-Modulen, 0 frei / 1 teilweise / 2 bedeckt). `areas` = alle Beobachtungsflächen, auch
+     * ohne aktuellen Wert. Eine Beobachtung fehlt, wenn keine Fläche eine gültige Prüfung hat (Nacht,
+     * Kamera weg) — fehlt heißt unbekannt, nicht „frei“.
+     */
+    public function GetObservations(): array
+    {
+        $areas = [];
+        $werte = [];
+        foreach ($this->kameraInstanzen() as $id) {
+            if (!function_exists('FRIG_PvBeobachtung')) {
+                break;
+            }
+            try {
+                $b = @FRIG_PvBeobachtung($id);
+            } catch (Throwable $e) {
+                continue;
+            }
+            if (!is_array($b) || !is_array($b['area'] ?? null)) {
+                continue;
+            }
+            $areas[] = $b['area'];
+            if (is_array($b['perArea'] ?? null)) {
+                $werte[] = $b['perArea'];
+            }
+        }
+        $beobachtungen = [];
+        $schnee = FrigateHubPvSchnee::sammeln($werte);
+        if ($schnee !== null) {
+            $beobachtungen[] = $schnee;
+        }
+        return ['contractVersion' => self::VERTRAG_BEOBACHTUNG, 'updatedAt' => time(), 'areas' => $areas, 'observations' => $beobachtungen];
     }
 
     /**

@@ -14,6 +14,7 @@ require_once __DIR__ . '/../libs/FrigateHubKameraSensor.php';
 require_once __DIR__ . '/../libs/FrigateHubKameraEinstellungen.php';
 require_once __DIR__ . '/../libs/FrigateHubKameraRoboter.php';
 require_once __DIR__ . '/../libs/FrigateHubKameraNotfall.php';
+require_once __DIR__ . '/../libs/FrigateHubKameraPvSchnee.php';
 require_once __DIR__ . '/../libs/FrigateHubKameraFilm.php';
 require_once __DIR__ . '/../libs/FrigateHubKameraLicht.php';
 
@@ -39,6 +40,7 @@ class FrigateHubKamera extends IPSModule
     use FrigateHubKameraEinstellungen;
     use FrigateHubKameraRoboter;
     use FrigateHubKameraNotfall;
+    use FrigateHubKameraPvSchnee;
     use FrigateHubKameraFilm;
     use FrigateHubKameraLicht;
     use FrigateHubKachel {
@@ -130,6 +132,7 @@ class FrigateHubKamera extends IPSModule
         $this->sensorRegistrieren();
         $this->roboterRegistrieren();
         $this->notfallRegistrieren();
+        $this->pvSchneeRegistrieren();
         $this->filmRegistrieren();
         $this->lichtRegistrieren();
     }
@@ -168,6 +171,7 @@ class FrigateHubKamera extends IPSModule
 
         $this->sensorUebernehmen();
         $this->notfallUebernehmen();
+        $this->pvSchneeUebernehmen();
         $this->filmUebernehmen();
         $this->lichtUebernehmen();
         $kamera = $this->kamera();
@@ -702,6 +706,7 @@ class FrigateHubKamera extends IPSModule
             'sensor' => $this->sensorPanel(),
             'roboter' => $this->roboterPanel(),
             'notfall' => $this->notfallPanel(),
+            'pvschnee' => $this->pvSchneePanel(),
             'licht' => $this->lichtPanel(),
             'einstellungen' => $this->einstellungenPanel(),
             'anmeldung' => $this->apiAnmeldePanel(),
@@ -828,6 +833,7 @@ class FrigateHubKamera extends IPSModule
             $this->schalterSetzen($schluessel, $wert);
         }
         $this->zonenLernen(FrigateHubTopics::zonenAusConfig($kameras[$kamera]));
+        $this->pvFlaecheLernen($kameras[$kamera]);
         $this->livestreamPruefen($kameras[$kamera]);
         $bewegung = (array)($kameras[$kamera]['motion'] ?? []);
         foreach (['motion_threshold' => 'threshold', 'motion_contour_area' => 'contour_area'] as $schluessel => $feld) {

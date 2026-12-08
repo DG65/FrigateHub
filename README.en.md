@@ -213,6 +213,35 @@ only the pattern — brightness and contrast do not count (sun, dusk, backlight)
 checked for this. Only three suspicious checks in a row raise a report. After an intended change click
 “Learn view anew”.
 
+## Snow on PV modules (from 0.37)
+
+For cameras that see PV modules. In Frigate draw a **zone tightly around the modules** (Settings →
+Masks/Zones, no objects needed), click “Query state now” in the camera instance and select the zone in
+the panel “❄️ Snow on PV modules”. The variable **“Snow on PV modules”** shows clear, partly covered or
+covered.
+
+- Checked every 5 minutes on the live image: share of bright, colourless pixels in the zone (modules are
+  dark, snow is white). From 20 % partly, from 60 % covered; a change needs two equal checks in a row
+  (against reflections, birds).
+- **Only in daylight in the colour image.** At night (infrared) and at dusk there is no observation. The
+  variable keeps its last value; for other modules the observation is gone after 15 minutes.
+- **Not yet verified on real snow images.** The thresholds are cautious defaults. Feedback with a picture
+  is very welcome in the forum.
+
+**For other modules:** `FRIGS_GetObservations($id)` of the server instance returns the observations of all
+cameras, read-only (contract `observation` 1.0):
+
+```text
+contractVersion "1.0", updatedAt,
+areas:        [{areaId (stable), areaType "pv_modules", name (zone), instanceID}],
+observations: [{code "snow_pv", value 0|1|2 (clear/partly/covered), confidence 0..1,
+                since, checkedAt, validUntil (check + 15 min), source "bild", calibrated false,
+                clearedAt (only at 0 after a coverage), perArea [...]}]
+```
+
+A missing `snow_pv` means unknown (night, camera gone), not “clear”. With several areas the highest
+coverage counts. The PV forecast (NRG-Stack) uses it when switched on there.
+
 ## Robots in the image
 
 Frigate often takes a mowing robot outdoors or a vacuum robot indoors for an animal or a person. In the

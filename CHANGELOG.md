@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.37.0 (Build 64) — 08.12.2026
+
+- **Schnee auf PV-Modulen (Wunsch der Prognose-Sitzung für einen Nutzer mit großer Anlage, Dietmar 08.12.2026):** kleinster Teil von Stufe 1 aus `FrigateHub-Umweltbeobachtung-Konzept.md`. Fläche = eine Frigate-Zone (neue Eigenschaft `PvZone`, Auswahl aus den bekannten Zonen, Koordinaten aus `/api/config`, Pixelangaben über `detect.width/height`). Prüfung alle 5 min am Livebild (`latest.jpg`, 720 px): Anteil heller, farbloser Pixel in der Zone (Helligkeit ≥ 150, Buntheit ≤ 40), ab 20 % teilweise, ab 60 % bedeckt, Wechsel erst nach zwei gleichen Prüfungen. Nur im Farbbild (Buntheit ≥ 6) und mit Mindesthelligkeit, sonst keine Beobachtung. Variable `SchneePV` (0 frei, 1 teilweise, 2 bedeckt). Logik rein in `libs/FrigateHubPvSchnee.php`, Trait `FrigateHubKameraPvSchnee`.
+- **Neuer Vertrag `observation` 1.0:** `FRIGS_GetObservations($id)` (Server-Instanz, rein lesend, Array) mit `areas` (stabile `areaId`, `areaType` `pv_modules`) und `observations` (bisher nur `snow_pv`: value 0/1/2, confidence, since, checkedAt, validUntil = Prüfung + 15 min, source `bild`, calibrated false, clearedAt, perArea). Fehlende Beobachtung = unbekannt. Format wie von der PV-Prognose (Build 167) erwartet. Kamera-intern dafür `FRIG_PvBeobachtung($id)`.
+- **Schwellen ungemessen:** keine Kamera mit Dachblick vorhanden, geprüft nur an künstlichen Bildern. `calibrated` bleibt false.
+- **Typ-Spalte lesbar (Verbundregel 24.11.2026):** „FrigateHub Kamera“, „FrigateHub Server“, „FrigateHub Konfigurator“ über locale.json, `module.json` unverändert.
+- Prüfstand: neu `.tools/test-pvschnee.php` (46), `.tools/test-kachel.php` angepasst (14 Fachpanels).
+
 ## 0.36.0 (Build 63) — 20.11.2026
 
 - **Livevideo zunächst ohne Tonspur (Forum, 20.11.2026):** Auf Echo-Show-Geräten (Kachel-Visualisierung in der WebView) hielt jedes laufende Livevideo die gleichzeitig laufende Musik an, auch stumm, weil die Kachel immer eine Tonspur anforderte. Kamera-Kachel: WebRTC-Angebot nur mit Video (`mitTon`), der erste Tipp auf 🔇 gibt das Video im Tipp frei (Safari), baut die Verbindung mit Tonspur neu auf und schaltet den Ton nach `playing` ein (`tonWunsch`); Tonprüfungen (keine Spur, Stille) erst mit Ton. Übersichtskachel: Livevideo immer ohne Tonspur (sie hat keinen Ton-Knopf). Wirkung auf dem Echo Show ungetestet.
