@@ -12,6 +12,7 @@ require_once __DIR__ . '/../libs/FrigateHubPush.php';
 require_once __DIR__ . '/../libs/FrigateHubWaechter.php';
 require_once __DIR__ . '/../libs/FrigateHubFolgen.php';
 require_once __DIR__ . '/../libs/FrigateHubPvSchnee.php';
+require_once __DIR__ . '/../libs/FrigateHubLizenz.php';
 
 /**
  * Der Frigate-Server selbst: erreichbar, Version (mit Hinweis auf eine neuere), Laufzeit,
@@ -33,6 +34,7 @@ class FrigateHubServer extends IPSModule
     use FrigateHubApi;
     use FrigateHubWebhook;
     use FrigateHubPush;
+    use FrigateHubLizenz;
 
 
     private const KAMERA_GUID = '{6BB54171-2F24-4653-9061-F2BC352A9D3B}';
@@ -103,6 +105,7 @@ class FrigateHubServer extends IPSModule
 
         $this->RegisterTimer('Abgleich', 0, 'FRIGS_ZustandAnfordern($_IPS[\'TARGET\']);');
         $this->RegisterTimer('Waechter', 0, 'FRIGS_AufnahmePruefen($_IPS[\'TARGET\']);');
+        $this->lizenzRegistrieren(true);
     }
 
     public function ApplyChanges()
@@ -130,6 +133,10 @@ class FrigateHubServer extends IPSModule
             $this->kamerasBeobachten();
         } else {
             $this->RegisterMessage(0, IPS_KERNELMESSAGE);
+        }
+        // Lizenz (0.38.0): nach der Probezeit pausiert auch der Server (kein Empfang, kein Wächter, Status 205).
+        if ($this->lizenzAnwenden(['Abgleich', 'Waechter'])) {
+            return;
         }
         $this->kachelSenden(true);
         $this->SetStatus(IS_ACTIVE);
@@ -180,6 +187,10 @@ class FrigateHubServer extends IPSModule
         $schluessel = $this->ReadAttributeString('HookSchluessel');
         if ($schluessel === '' || !hash_equals($schluessel, $get['k'] ?? '')) {
             $this->hookAntwort(403, 'text/plain; charset=utf-8', FrigateHubText::t('Access denied.'));
+            return;
+        }
+        if ($this->lizenzRuht()) {
+            $this->hookAntwort(503, 'text/plain; charset=utf-8', $this->lizenzText($this->lizenzInfo()));
             return;
         }
         if (isset($get['daten'])) {
@@ -338,7 +349,8 @@ class FrigateHubServer extends IPSModule
     {
         $areas = [];
         $werte = [];
-        foreach ($this->kameraInstanzen() as $id) {
+        // Lizenz-Pause: keine Beobachtung (fehlt = unbekannt), die Kameras liefern dann ohnehin nichts.
+        foreach ($this->lizenzRuht() ? [] : $this->kameraInstanzen() as $id) {
             if (!function_exists('FRIG_PvBeobachtung')) {
                 break;
             }
@@ -370,6 +382,9 @@ class FrigateHubServer extends IPSModule
      */
     public function MeldungLetzteKamera(string $Text, bool $Livebild): string
     {
+        if ($this->lizenzRuht()) {
+            return $this->lizenzText($this->lizenzInfo());
+        }
         $beste = 0;
         $zeit = 0;
         foreach ($this->kameraInstanzen() as $id) {
@@ -536,7 +551,7 @@ class FrigateHubServer extends IPSModule
     public function ReceiveData($JSONString)
     {
         $paket = json_decode((string)$JSONString, true);
-        if (!is_array($paket) || !isset($paket['Topic'])) {
+        if (!is_array($paket) || !isset($paket['Topic']) || $this->lizenzRuht()) {
             return '';
         }
         $praefix = FrigateHubTopics::praefix($this->ReadPropertyString('TopicPrefix'));
@@ -563,6 +578,9 @@ class FrigateHubServer extends IPSModule
     public function ZustandAnfordern(): string
     {
         $this->SetTimerInterval('Abgleich', 0);
+        if ($this->lizenzRuht()) {
+            return $this->lizenzText($this->lizenzInfo());
+        }
         if ($this->apiUrl() === '') {
             return FrigateHubText::t('ℹ️ Without a Frigate address, the values only arrive via MQTT (frigate/stats, every minute by default).');
         }
@@ -650,6 +668,10 @@ class FrigateHubServer extends IPSModule
 
     public function RequestAction($Ident, $Value)
     {
+        if ($this->lizenzRuht()) {
+            echo $this->lizenzText($this->lizenzInfo());
+            return;
+        }
         if ($Ident === 'Profil') {
             echo $this->ProfilSetzen((string)$Value);
             return;
@@ -716,6 +738,10 @@ class FrigateHubServer extends IPSModule
      */
     public function AufnahmePruefen(): string
     {
+        if ($this->lizenzRuht()) {
+            $this->SetTimerInterval('Waechter', 0);
+            return $this->lizenzText($this->lizenzInfo());
+        }
         if (!$this->waechterAn()) {
             $this->SetTimerInterval('Waechter', 0);
             return $this->apiUrl() === '' ? FrigateHubText::t('ℹ️ The recording monitor is off: it needs the Frigate address.')
@@ -930,6 +956,7 @@ class FrigateHubServer extends IPSModule
     {
         $status = [
             ['code' => 102, 'icon' => 'active', 'caption' => 'Ready'],
+            ['code' => 205, 'icon' => 'error', 'caption' => 'Paused: license required (more than 6 cameras)'],
         ];
         $teile = $this->formAufbauTeilen($this->frigatehubFachpanels());
         return $this->frigatehubFormular($teile['elements'], $teile['actions'], $status);

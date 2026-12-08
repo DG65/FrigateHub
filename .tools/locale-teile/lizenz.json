@@ -1,0 +1,21 @@
+{
+  "License key (commercial use only)": "Lizenzschlüssel (nur gewerbliche Nutzung)",
+  "Paused: license required (more than 6 cameras)": "Pausiert: Lizenz erforderlich (mehr als 6 Kameras)",
+  "Free for private use up to %d cameras. One key covers all NRG-Stack and FrigateHub modules; it is enough to enter it in one instance.": "Privat kostenlos bis %d Kameras. Ein Schlüssel gilt für alle NRG-Stack- und FrigateHub-Module; es reicht, ihn in einer Instanz einzutragen.",
+  "%d FrigateHub cameras — within the private-use limit (%d cameras), no license key is needed.": "%d FrigateHub-Kameras — innerhalb der privaten Grenze (%d Kameras), kein Lizenzschlüssel nötig.",
+  "This installation has %d FrigateHub cameras and exceeds the private-use limit (more than %d cameras). Commercial use requires a license. Trial: %d days left. Contact: %s": "Diese Installation hat %d FrigateHub-Kameras und liegt über der privaten Grenze (mehr als %d Kameras). Gewerbliche Nutzung braucht eine Lizenz. Probezeit: noch %d Tage. Kontakt: %s",
+  "The trial has ended. FrigateHub is paused until a license key is entered: no detections, switches, messages or images. Frigate itself keeps running and keeps alerting (e.g. web push). No instance and no data is deleted. Contact: %s": "Die Probezeit ist abgelaufen. FrigateHub pausiert, bis ein Lizenzschlüssel eingetragen ist: keine Erkennungen, Schalter, Meldungen oder Bilder. Frigate selbst läuft weiter und alarmiert weiter (z. B. Web-Push). Keine Instanz und keine Daten werden gelöscht. Kontakt: %s",
+  "License key present but cannot be verified (PHP sodium missing).": "Lizenzschlüssel vorhanden, kann aber nicht geprüft werden (PHP-sodium fehlt).",
+  "Test license for %s until %s.": "Testlizenz für %s bis %s.",
+  "Licensed to %s.": "Lizenziert für %s.",
+  "Licensed.": "Lizenziert.",
+  "The test license expired on %s.": "Die Testlizenz ist am %s abgelaufen.",
+  "The license key belongs to a different Symcon license.": "Der Lizenzschlüssel gehört zu einer anderen Symcon-Lizenz.",
+  "The license key covers version %d.x only.": "Der Lizenzschlüssel gilt nur für Version %d.x.",
+  "The license key is invalid.": "Der Lizenzschlüssel ist ungültig.",
+  "FrigateHub paused: license required": "FrigateHub pausiert: Lizenz erforderlich",
+  "FrigateHub: license required": "FrigateHub: Lizenz erforderlich",
+  "FrigateHub is paused: more than %d cameras need a license for commercial use. Frigate itself keeps alerting. Contact: %s": "FrigateHub pausiert: mehr als %d Kameras brauchen für gewerbliche Nutzung eine Lizenz. Frigate selbst alarmiert weiter. Kontakt: %s",
+  "FrigateHub pauses in %d days: more than %d cameras need a license for commercial use. Frigate itself keeps alerting. Contact: %s": "FrigateHub pausiert in %d Tagen: mehr als %d Kameras brauchen für gewerbliche Nutzung eine Lizenz. Frigate selbst alarmiert weiter. Kontakt: %s",
+  "• 🔑 New: license check for commercial use. Up to 6 FrigateHub cameras nothing changes, FrigateHub stays free for private use. From the 7th camera a notice appears and a 30-day trial starts; after that FrigateHub pauses until a license key is entered (field under “Documentation & help”). Frigate itself keeps alerting, nothing is deleted.": "• 🔑 Neu: Lizenzprüfung für gewerbliche Nutzung. Bis 6 FrigateHub-Kameras ändert sich nichts, FrigateHub bleibt privat kostenlos. Ab der 7. Kamera erscheint ein Hinweis und eine Probezeit von 30 Tagen beginnt; danach pausiert FrigateHub, bis ein Lizenzschlüssel eingetragen ist (Feld unter „Dokumentation & Hilfe“). Frigate selbst alarmiert weiter, gelöscht wird nichts."
+}

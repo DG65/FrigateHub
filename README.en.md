@@ -353,4 +353,12 @@ by Burki24 is an alarm system for Symcon. Neither module requires the other.
 ## License
 
 PolyForm Noncommercial 1.0.0 — free for private and non-commercial use. For commercial use please
-contact dietmar@gureth.eu. Donations are voluntary via [PayPal](https://paypal.me/DietmarGureth).
+contact dietmar@gureth.eu.
+
+**Private-use limit (from 0.38):** up to 6 FrigateHub camera instances. What counts are the instances
+in Symcon, not the cameras in Frigate. From the 7th camera on, a notice appears at the top of the form
+and a 30-day trial starts. After that, FrigateHub pauses until a license key is entered: no detections,
+switches, messages or images, instance status "Paused", "Camera online" and "Recording OK" are off.
+Frigate itself keeps running and keeps alerting (e.g. web push). Seven days before the trial ends and on
+the day of the pause, a push message goes to the entered targets. No instance is ever deleted or locked.
+The key field is under "Documentation & help"; one key covers all NRG-Stack and FrigateHub modules. Donations are voluntary via [PayPal](https://paypal.me/DietmarGureth).

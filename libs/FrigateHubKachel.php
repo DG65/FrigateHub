@@ -160,6 +160,10 @@ trait FrigateHubKachel
             $this->hookAntwort(403, ['Content-Type' => 'text/plain; charset=utf-8'], FrigateHubText::t('No access.'));
             return;
         }
+        if ($this->lizenzRuht()) {
+            $this->hookAntwort(503, ['Content-Type' => 'text/plain; charset=utf-8'], $this->lizenzText($this->lizenzInfo()));
+            return;
+        }
         if (isset($get['seite'])) {
             $this->hookSeite();
             return;

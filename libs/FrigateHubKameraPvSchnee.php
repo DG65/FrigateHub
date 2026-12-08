@@ -85,6 +85,9 @@ trait FrigateHubKameraPvSchnee
      */
     public function PvBeobachtung(): array
     {
+        if ($this->lizenzRuht()) {
+            return [];
+        }
         $zone = $this->pvZone();
         $id = $this->ReadAttributeString('PvFlaecheId');
         if ($zone === '' || $id === '') {

@@ -131,6 +131,16 @@ function IPS_LogMessage(string $sender, string $message): void
     IPSTestState::$logMessages[] = $sender . ': ' . $message;
 }
 
+function IPS_GetInstanceList(): array
+{
+    return array_keys(IPSTestState::$instances);
+}
+
+function IPS_GetConfiguration(int $id): string
+{
+    return (string)json_encode(IPSTestState::$instances[$id]['Properties'] ?? []);
+}
+
 function IPS_GetInstanceListByModuleID(string $guid): array
 {
     $ids = [];

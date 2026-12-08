@@ -36,6 +36,9 @@ trait FrigateHubFormular
 
     // „Was ist neu": Schlüssel = Version ohne Beta-/Build-Suffix.
     private static $FRIGATEHUB_NEWS_VERSIONS = [
+        '0.38.0' => [
+            '• 🔑 New: license check for commercial use. Up to 6 FrigateHub cameras nothing changes, FrigateHub stays free for private use. From the 7th camera a notice appears and a 30-day trial starts; after that FrigateHub pauses until a license key is entered (field under “Documentation & help”). Frigate itself keeps alerting, nothing is deleted.',
+        ],
         '0.37.0' => [
             '• ❄️ New: snow on PV modules. Draw a zone around the modules in Frigate and select it in the panel “Snow on PV modules” — the camera reports clear, partly covered or covered (daylight only). Other modules such as the PV forecast read it via FRIGS_GetObservations.',
         ],
@@ -309,6 +312,9 @@ trait FrigateHubFormular
             ? FrigateHubText::t('ℹ️ FrigateHub version %s (build %s)', $lib['Version'], $lib['Build'] ?? '?')
             : 'ℹ️ FrigateHub';
         $items = [['type' => 'Label', 'caption' => $ver]];
+        if (method_exists($this, 'lizenzFormular')) {
+            array_push($items, ...$this->lizenzFormular()['doku']);
+        }
         foreach ($this->frigatehubDoku() as $zeile) {
             $items[] = ['type' => 'Label', 'caption' => $zeile];
         }
@@ -492,7 +498,7 @@ trait FrigateHubFormular
     protected function frigatehubFormular(array $fachpanels, array $aktionen, array $status): string
     {
         $elements = array_values(array_filter(array_merge(
-            [$this->formZweck(), $this->formNeu(), $this->formDoku()],
+            [method_exists($this, 'lizenzFormular') ? $this->lizenzFormular()['oben'] : null, $this->formZweck(), $this->formNeu(), $this->formDoku()],
             $fachpanels,
             [$this->formRueckmeldung(), $this->formLizenz()]
         )));

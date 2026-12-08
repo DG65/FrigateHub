@@ -6,6 +6,7 @@ require_once __DIR__ . '/../libs/FrigateHubText.php';
 require_once __DIR__ . '/../libs/FrigateHubTopics.php';
 require_once __DIR__ . '/../libs/FrigateHubFormular.php';
 require_once __DIR__ . '/../libs/FrigateHubApi.php';
+require_once __DIR__ . '/../libs/FrigateHubLizenz.php';
 
 /**
  * Findet die Kameras einer Frigate-Instanz über deren HTTP-API (/api/config) und legt je
@@ -19,6 +20,7 @@ class FrigateHubKonfigurator extends IPSModule
 {
     use FrigateHubFormular;
     use FrigateHubApi;
+    use FrigateHubLizenz;
 
 
     private const KAMERA_GUID = '{6BB54171-2F24-4653-9061-F2BC352A9D3B}';
@@ -37,6 +39,8 @@ class FrigateHubKonfigurator extends IPSModule
 
         $this->apiRegistrieren();
         $this->registerFormAttributes();
+        // Lizenz (0.38.0): nur Hinweis und Schlüsselfeld, der Konfigurator pausiert nie (Kameras bleiben anlegbar).
+        $this->lizenzRegistrieren(false);
     }
 
     public function ApplyChanges()
@@ -48,6 +52,7 @@ class FrigateHubKonfigurator extends IPSModule
 
         $this->SetReceiveDataFilter(FrigateHubTopics::sperrfilter());
         $this->SetStatus($this->apiUrl() === '' ? 104 : IS_ACTIVE);
+        $this->lizenzAndereWecken($this->lizenzInfo());
     }
 
     public function ReceiveData($JSONString)

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.38.0 (Build 65) — 08.12.2026
+
+- **Lizenzprüfung wie PV-Prognose/EMS (Entscheidung Dietmar 08.12.2026, über die EMS-Sitzung):** gewerblich bei mehr als 6 angelegten FrigateHub-Kamera-Instanzen (nicht Kameras in Frigate). Baustein `libs/NRGLicense.php` 1.4.0 unverändert aus NRG-Stack-Lizenz, Aufruf `NRGLicense::evaluateCount(…, 'cameras', …)` nur hinter `method_exists` (eine zuerst geladene ältere Kopie ohne evaluateCount gilt zugunsten des Nutzers als frei). Eigener Trait `libs/FrigateHubLizenz.php` in Kamera, Server und Konfigurator.
+- Ablauf: Hinweis sofort (oben im Formular, Statuszeile unter „Dokumentation & Hilfe“ mit Schlüsselfeld `LicenseKey`), 30 Tage Probezeit, danach pausieren Kamera und Server vollständig: Empfang gesperrt, alle Timer aus, Status 205, Hooks antworten 503 mit dem Hinweis, `RequestAction`, `FRIG_MeldungMitSchnappschuss`, `FRIGS_MeldungLetzteKamera`, Wächter und Abgleich melden nur den Hinweis, `FRIGS_GetObservations` ohne Beobachtung. Für Alarmketten: „Kamera online“ und „Aufnahme in Ordnung“ = false (Störungseingänge des Vertrags cameras 1.1). Der Konfigurator pausiert nie, Instanzen bleiben anlegbar, nichts wird gelöscht.
+- Pause nie still: Push 7 Tage vor Ende der Probezeit und am Tag der Pause, je Probezeit einmal, von der ersten FrigateHub-Instanz mit Meldezielen (Server vor Kameras), dazu ein Eintrag im Meldungsprotokoll. Stündlicher Timer `Lizenz` (`FRIG_/FRIGS_LizenzPruefen`) erkennt Wechsel zwischen Pause und Betrieb; ein gültiger Schlüssel weckt pausierte Instanzen sofort.
+- `FRIG_/FRIGS_/FRIGC_GetLicenseSince($id)`: Beginn der Überschreitung für `NRGLicense::trialStart()` der anderen Module (nie zurückgesetzt).
+- Prüfstand: neu `.tools/test-lizenz.php` (51), Stub um `IPS_GetInstanceList`/`IPS_GetConfiguration` ergänzt.
+
 ## 0.37.0 (Build 64) — 08.12.2026
 
 - **Schnee auf PV-Modulen (Wunsch der Prognose-Sitzung für einen Nutzer mit großer Anlage, Dietmar 08.12.2026):** kleinster Teil von Stufe 1 aus `FrigateHub-Umweltbeobachtung-Konzept.md`. Fläche = eine Frigate-Zone (neue Eigenschaft `PvZone`, Auswahl aus den bekannten Zonen, Koordinaten aus `/api/config`, Pixelangaben über `detect.width/height`). Prüfung alle 5 min am Livebild (`latest.jpg`, 720 px): Anteil heller, farbloser Pixel in der Zone (Helligkeit ≥ 150, Buntheit ≤ 40), ab 20 % teilweise, ab 60 % bedeckt, Wechsel erst nach zwei gleichen Prüfungen. Nur im Farbbild (Buntheit ≥ 6) und mit Mindesthelligkeit, sonst keine Beobachtung. Variable `SchneePV` (0 frei, 1 teilweise, 2 bedeckt). Logik rein in `libs/FrigateHubPvSchnee.php`, Trait `FrigateHubKameraPvSchnee`.

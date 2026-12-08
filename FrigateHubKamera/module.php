@@ -17,6 +17,7 @@ require_once __DIR__ . '/../libs/FrigateHubKameraNotfall.php';
 require_once __DIR__ . '/../libs/FrigateHubKameraPvSchnee.php';
 require_once __DIR__ . '/../libs/FrigateHubKameraFilm.php';
 require_once __DIR__ . '/../libs/FrigateHubKameraLicht.php';
+require_once __DIR__ . '/../libs/FrigateHubLizenz.php';
 
 /**
  * Eine Frigate-Kamera, angebunden über MQTT (Symcons MQTT-Server oder MQTT-Client darüber).
@@ -43,6 +44,7 @@ class FrigateHubKamera extends IPSModule
     use FrigateHubKameraPvSchnee;
     use FrigateHubKameraFilm;
     use FrigateHubKameraLicht;
+    use FrigateHubLizenz;
     use FrigateHubKachel {
         MessageSink as private kachelMessageSink;
     }
@@ -135,6 +137,7 @@ class FrigateHubKamera extends IPSModule
         $this->pvSchneeRegistrieren();
         $this->filmRegistrieren();
         $this->lichtRegistrieren();
+        $this->lizenzRegistrieren(true);
     }
 
     public function MessageSink($TimeStamp, $SenderID, $Message, $Data)
@@ -174,6 +177,10 @@ class FrigateHubKamera extends IPSModule
         $this->pvSchneeUebernehmen();
         $this->filmUebernehmen();
         $this->lichtUebernehmen();
+        // Lizenz (0.38.0): nach der Probezeit pausiert die Kamera vollständig (kein Empfang, keine Timer, Status 205).
+        if ($this->lizenzAnwenden(['Abgleich', 'Verweilen', 'Bildpruefung', 'Tageswechsel', 'Ereignisse', 'Notfall', 'PvSchnee', 'Film', 'Licht'])) {
+            return;
+        }
         $kamera = $this->kamera();
         if ($kamera === '') {
             $this->SetReceiveDataFilter(FrigateHubTopics::sperrfilter());
@@ -194,7 +201,7 @@ class FrigateHubKamera extends IPSModule
     public function ReceiveData($JSONString)
     {
         $paket = json_decode((string)$JSONString, true);
-        if (!is_array($paket) || !isset($paket['Topic'])) {
+        if (!is_array($paket) || !isset($paket['Topic']) || $this->lizenzRuht()) {
             return '';
         }
         $kamera = $this->kamera();
@@ -325,6 +332,10 @@ class FrigateHubKamera extends IPSModule
 
     public function RequestAction($Ident, $Value)
     {
+        if ($this->lizenzRuht()) {
+            echo $this->lizenzText($this->lizenzInfo());
+            return;
+        }
         $ident = (string)$Ident;
         // Aktionen der Kachel (gesehen, Favorit, Export, PTZ): Fehler erscheinen in der Kachel
         try {
@@ -371,6 +382,9 @@ class FrigateHubKamera extends IPSModule
     public function ZustandAnfordern(): string
     {
         $this->SetTimerInterval('Abgleich', 0);
+        if ($this->lizenzRuht()) {
+            return $this->lizenzText($this->lizenzInfo());
+        }
         if ($this->kamera() === '') {
             return FrigateHubText::t('ℹ️ First enter a camera and apply.');
         }
@@ -426,6 +440,9 @@ class FrigateHubKamera extends IPSModule
      */
     public function MeldungMitSchnappschuss(string $Text, bool $Livebild): string
     {
+        if ($this->lizenzRuht()) {
+            return $this->lizenzText($this->lizenzInfo());
+        }
         $text = trim($Text) !== '' ? trim($Text) : (string)@$this->GetValue('LetztesObjekt');
         $status = $this->pushSenden('📷 ' . IPS_GetName($this->InstanceID), $text !== '' ? $text : FrigateHubText::t('Message from FrigateHub'), $Livebild);
         $this->UpdateFormField('Pushstatus', 'caption', $this->pushstatus());
@@ -762,6 +779,7 @@ class FrigateHubKamera extends IPSModule
         $status = [
             ['code' => 102, 'icon' => 'active', 'caption' => 'Ready'],
             ['code' => 104, 'icon' => 'inactive', 'caption' => 'Please enter the camera ID from Frigate'],
+            ['code' => 205, 'icon' => 'error', 'caption' => 'Paused: license required (more than 6 cameras)'],
         ];
         $teile = $this->formAufbauTeilen($this->frigatehubFachpanels());
         return $this->frigatehubFormular($teile['elements'], $teile['actions'], $status);

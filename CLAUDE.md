@@ -118,6 +118,10 @@
 - Schnee auf PV (0.37.0): `libs/FrigateHubPvSchnee.php` + Trait `FrigateHubKameraPvSchnee`, Fläche = Frigate-Zone (`PvZone`),
   Vertrag `observation` 1.0 über `FRIGS_GetObservations()` (Array, nur `snow_pv`), Konsument PV-Prognose (Build 167,
   `snowObservation()`). Schwellen (Weiß ≥ 150/Buntheit ≤ 40, 20 %/60 %) NICHT an echten Schneebildern gemessen.
+- Lizenz (0.38.0): `libs/NRGLicense.php` (1.4.0, Kopie aus NRG-Stack-Lizenz, nie ändern) + Trait `FrigateHubLizenz`.
+  Grenze > 6 Kamera-Instanzen, Probezeit 30 Tage, dann Pause von Kamera und Server (Status 205, Sperrfilter, Timer aus,
+  Online/AufnahmeOk false). Push 7 Tage vorher und am Pausentag über die erste Instanz mit Meldezielen. `evaluateCount` nur hinter
+  `method_exists` (ältere Kopie in EMS/Prognose gewinnt sonst → frei).
 - Schalter: `RequestAction` sendet `…/set` (QoS 0, nie retain) und setzt den Wert NICHT; der kommt
   über `…/state`. Ident→Schlüssel im Attribut `Schalter`.
 

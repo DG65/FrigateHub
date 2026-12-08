@@ -514,5 +514,15 @@ RTSP-Kameras und ergänzt diese Module.
 ## Lizenz
 
 PolyForm Noncommercial 1.0.0 — privat und nicht-kommerziell frei nutzbar. Für gewerbliche Nutzung
-bitte melden: dietmar@gureth.eu. Spenden freiwillig über
+bitte melden: dietmar@gureth.eu.
+
+**Grenze für die private Nutzung (ab 0.38):** bis 6 angelegte FrigateHub-Kamera-Instanzen. Gezählt
+werden die Instanzen in Symcon, nicht die Kameras in Frigate. Ab der 7. Kamera erscheint oben im
+Formular ein Hinweis, und es beginnt eine Probezeit von 30 Tagen. Danach pausiert FrigateHub, bis ein
+Lizenzschlüssel eingetragen ist: keine Erkennungen, Schalter, Meldungen oder Bilder, Instanzstatus
+„Pausiert“, „Kamera online“ und „Aufnahme in Ordnung“ stehen auf „aus“. Frigate selbst läuft weiter
+und alarmiert weiter (z. B. Web-Push). Sieben Tage vor dem Ende der Probezeit und am Tag der Pause
+kommt eine Push-Meldung an die eingetragenen Ziele. Es wird nie eine Instanz gelöscht oder gesperrt.
+Das Schlüsselfeld steht unter „Dokumentation & Hilfe“; ein Schlüssel gilt für alle NRG-Stack- und
+FrigateHub-Module. Spenden freiwillig über
 [PayPal](https://paypal.me/DietmarGureth).
