@@ -93,6 +93,8 @@ class FrigateHubServer extends IPSModule
 
         // Aufnahme-Wächter: an, sobald eine Frigate-Adresse eingetragen ist; Meldungen nur mit Ziel
         $this->RegisterPropertyBoolean('WaechterAktiv', true);
+        // Hängendes Frigate selbst neu starten (0.39.0): greift in Frigate ein, deshalb nur auf Wunsch
+        $this->RegisterPropertyBoolean('HaengtNeustart', false);
         $this->RegisterPropertyString('PushZiele', '[]');
         $this->RegisterPropertyString('PushTon', 'alarm');
         $this->RegisterAttributeString('Waechter', '{}');
@@ -753,6 +755,14 @@ class FrigateHubServer extends IPSModule
         $z = is_array($z) ? $z : [];
         $hinweise = [];
         $e = FrigateHubWaechter::bewerten($z, $this->waechterBeobachten($z, $jetzt, $hinweise), $jetzt);
+        if ($this->ReadPropertyBoolean('HaengtNeustart') && FrigateHubWaechter::neustartFaellig($e['zustand'], $jetzt)) {
+            $e['zustand']['neustart'] = $jetzt;
+            $neustart = $this->haengendesNeustarten();
+            if ($e['meldung'] !== null) {
+                $e['meldung']['text'] .= ' ' . $neustart;
+            }
+            $hinweise[] = $neustart;
+        }
         $this->WriteAttributeString('Waechter', (string)json_encode($e['zustand'], JSON_UNESCAPED_UNICODE));
         $zustand = FrigateHubWaechter::zustandText($e['probleme']);
         if (@$this->GetIDForIdent('AufnahmeOk') !== false) {
@@ -771,6 +781,16 @@ class FrigateHubServer extends IPSModule
         $this->UpdateFormField('Waechterstatus', 'caption', $text);
         $this->UpdateFormField('Speicherstand', 'caption', $this->speicherstand());
         $this->UpdateFormField('Pushstatus', 'caption', $this->pushstatus());
+        return $text;
+    }
+
+    /** Hängendes Frigate über die API neu starten: Beim Hänger ist der MQTT-Teil mit betroffen. Rückgabe: Text für die Meldung. */
+    private function haengendesNeustarten(): string
+    {
+        $code = $this->apiSchreiben('POST', '/api/restart', null)['code'];
+        $text = $code === 200 ? FrigateHubText::t('FrigateHub is restarting Frigate now.')
+            : FrigateHubText::t('Automatic restart failed (%s) — please restart Frigate yourself.', $code > 0 ? 'HTTP ' . $code : FrigateHubText::t('no response'));
+        $this->LogMessage($text, KL_WARNING);
         return $text;
     }
 
@@ -814,9 +834,9 @@ class FrigateHubServer extends IPSModule
         $stats = $this->apiHolen('/api/stats');
         if ($stats === null) {
             $hinweise[] = $this->apiFehlerText();
-            return ['erreichbar' => false];
+            return ['erreichbar' => false, 'anmeldung' => in_array($this->apiFehlerArt, ['abgelaufen', 'anmeldung'], true)];
         }
-        $b = ['erreichbar' => true, 'speicher' => FrigateHubWaechter::speicher($stats), 'protokoll' => null];
+        $b = ['erreichbar' => true, 'stand' => FrigateHubWaechter::stand($stats), 'speicher' => FrigateHubWaechter::speicher($stats), 'protokoll' => null];
 
         // Protokoll: nur die jüngsten Zeilen (negativer Start, Frigate schneidet per Python-Slice)
         $log = $this->apiHolen('/api/logs/frigate?start=-' . self::PROTOKOLL_ZEILEN);
@@ -932,9 +952,11 @@ class FrigateHubServer extends IPSModule
             'waechter' => [
                 'type' => 'ExpansionPanel', 'expanded' => false, 'caption' => '🎥  Recording monitor',
                 'items' => [
-                    ['type' => 'Label', 'caption' => 'Checks every minute via Frigate\'s API whether Frigate is really recording and reports if not — even if Frigate itself reports "running". Detects: Frigate no longer responds (3 min), write errors when saving recordings (e.g. disconnected USB drive), a changed recording storage (drive missing, Frigate writes to the system drive), alarms without recording and stalled continuous recording.'],
+                    ['type' => 'Label', 'caption' => 'Checks every minute via Frigate\'s API whether Frigate is really recording and reports if not — even if Frigate itself reports "running". Detects: Frigate no longer responds (3 min), Frigate is frozen although it still answers (5 min), sign-in expired, write errors when saving recordings (e.g. disconnected USB drive), a changed recording storage (drive missing, Frigate writes to the system drive), alarms without recording and stalled continuous recording.'],
                     ['type' => 'Label', 'caption' => 'Needs the Frigate address. The monitor reads write errors from Frigate\'s log; on port 8971 the Frigate user needs the "admin" role for this. If Symcon runs on the same machine as Frigate, nothing can warn when that machine fails.'],
                     ['type' => 'CheckBox', 'name' => 'WaechterAktiv', 'caption' => 'Monitor recording'],
+                    ['type' => 'CheckBox', 'name' => 'HaengtNeustart', 'caption' => 'Restart Frigate automatically when it is frozen (at most once per hour)'],
+                    ['type' => 'Label', 'caption' => 'The automatic restart only works if Docker starts Frigate again by itself (restart: unless-stopped); otherwise Frigate stays off. On port 8971 the Frigate user needs the "admin" role.'],
                     ['type' => 'Label', 'name' => 'Waechterstatus', 'caption' => $this->waechterstatus()],
                     ['type' => 'Label', 'name' => 'Speicherstand', 'caption' => $this->speicherstand()],
                     ['type' => 'Label', 'caption' => 'A message on a fault, a daily reminder while it persists, and an all-clear. Without a target, faults only appear in the variables "Recording OK" and "Recording state" and in the message log.'],

@@ -75,6 +75,8 @@
   `/api/logs/frigate` nur Rolle admin (Port 5000 = admin), `start` negativ = letzte N Zeilen (Python-Slice),
   gleiche Folgezeilen → „[LOGGING] Last message repeated N times“ mit Zeitstempel der ersten.
   Ohne Daueraufnahme (`record.continuous.days: 0`, so bei Dietmar) sind fehlende neue Teilstücke normal.
+  Hänger (0.39.0): Frigate kann stehen, während API und Container antworten (14.–23.12.2026). `/api/stats` ist dann eingefroren
+  (fps, uptime wirken gesund) → bei jeder Diagnose zuerst `service.last_updated` prüfen. Neustart dann über `POST /api/restart`.
 - Kamera als Sensor (0.16.0): Trait `FrigateHubKameraSensor`, Bewertung in `FrigateHubSensor`. Objektliste im Puffer
   `Objekte` aus `frigate/events` (Felder `stationary`, `current_zones`, `average_estimated_speed`,
   `recognized_license_plate`, `sub_label`). Frigate schickt für stillstehende Objekte keine Updates → Verweil-Timer.

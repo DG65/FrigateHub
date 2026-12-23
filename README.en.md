@@ -86,10 +86,15 @@ instance therefore checks every minute via Frigate's API (needs the Frigate addr
 | Check | How it is detected |
 |---|---|
 | Frigate does not respond | no API response for 3 minutes |
+| Frigate is frozen (from 0.39) | Frigate still answers, but its statistics have stood still for 5 minutes: no detection, no new events |
+| Signed out (from 0.39) | Frigate has rejected the sign-in for 3 minutes, the watchdog sees nothing; sign in again in the instance |
 | Write errors | new errors while storing recordings in Frigate's log (from 3 per check); on port 8971 the Frigate user needs the “admin” role |
 | Recording storage changed | size or type of the storage below `/media/frigate/recordings` differs from the remembered state |
 | Alert without recording | an alert ended 2 minutes ago and has no recording |
 | Continuous recording stalled | newest recording older than 5 minutes (only cameras with continuous recording) |
+
+If you like, the watchdog restarts a frozen Frigate itself (checkbox, off by default, at most once per
+hour). This only works if Docker starts Frigate again by itself (`restart: unless-stopped`).
 
 Notifications go to the tile visualization, WebFront or e-mail: on every new fault, as a daily
 reminder and as all-clear. After an intended disk change click “Accept current storage”.

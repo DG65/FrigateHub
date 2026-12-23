@@ -218,6 +218,47 @@ check('nach 24 h Erinnerung, Zeit mit Datum', [$e['meldung']['art'] ?? null, $e[
 $e = $W::bewerten($z, ['erreichbar' => false], $t0 + 2400);
 check('Stille friert andere Störungen ein', array_keys($e['probleme']), ['schreibfehler', 'dauer']);
 
+// Frigate hängt: antwortet, aber die Statistik steht (Ausfall 14.–23.12.2026)
+$haengt = ['stand' => $t0 - 30] + $gut;
+$e = $W::bewerten([], $haengt, $t0);
+$e = $W::bewerten($e['zustand'], $haengt, $t0 + 299);
+check('Statistik steht 299 s: noch keine Störung', [$e['probleme'], $e['meldung']], [[], null]);
+$e = $W::bewerten($e['zustand'], $haengt, $t0 + 300);
+check('Statistik steht 300 s → Frigate hängt', [$e['meldung']['titel'] ?? null, $e['meldung']['text'] ?? null],
+    ['⛔ Frigate hängt', 'Frigate hängt seit ' . date('H:i', $t0 - 30) . ': keine Erkennung und keine neuen Ereignisse, obwohl es noch antwortet. Ein Neustart hilft.']);
+check('Neustart fällig, danach eine Stunde nicht', [$W::neustartFaellig($e['zustand'], $t0 + 300), $W::neustartFaellig(['neustart' => $t0 + 300] + $e['zustand'], $t0 + 3899),
+    $W::neustartFaellig(['neustart' => $t0 + 300] + $e['zustand'], $t0 + 3900)], [true, false, true]);
+$h = $W::bewerten($e['zustand'], $haengt, $t0 + 360);
+check('hängt weiter: keine zweite Meldung', [$h['meldung'], array_keys($h['probleme'])], [null, ['haengt']]);
+$h = $W::bewerten($h['zustand'], ['erreichbar' => false], $t0 + 420);
+check('Neustart läuft (keine Antwort): Störung bleibt stehen', [$h['meldung'], array_keys($h['probleme'])], [null, ['haengt']]);
+$h = $W::bewerten($h['zustand'], ['stand' => $t0 + 480] + $gut, $t0 + 480);
+check('Statistik läuft wieder → Entwarnung', [$h['probleme'], $h['meldung']['art'] ?? null, $W::neustartFaellig($h['zustand'], $t0 + 99999)], [[], 'entwarnung', false]);
+$e = ['zustand' => []];
+for ($i = 0, $p = []; $i < 20; $i++) {
+    $e = $W::bewerten($e['zustand'], ['stand' => $t0 - 7200 + 60 * $i] + $gut, $t0 + 60 * $i);
+    $p += $e['probleme'];
+}
+check('Uhr geht 2 h nach, Statistik läuft: keine Störung', $p, []);
+$e = $W::bewerten([], ['stand' => $t0 + 7200] + $gut, $t0);
+$e = $W::bewerten($e['zustand'], ['stand' => $t0 + 7200] + $gut, $t0 + 300);
+check('Uhr geht 2 h vor, Statistik steht: Beginn nie in der Zukunft', $e['zustand']['seit']['haengt'] ?? null, $t0);
+$e = $W::bewerten($W::bewerten([], $gut, $t0)['zustand'], $gut, $t0 + 9999);
+check('ohne Zeitstempel (andere Frigate) keine Störung', $e['probleme'], []);
+check('Zeitstempel lesen', [$W::stand(['service' => ['last_updated' => 1797259749]]), $W::stand(['service' => []]), $W::stand([])], [1797259749, null, null]);
+
+// Abgemeldet ist nicht „antwortet nicht“
+$ab = ['erreichbar' => false, 'anmeldung' => true];
+$e = $W::bewerten($W::bewerten([], $ab, $t0)['zustand'], $ab, $t0 + 180);
+check('abgemeldet: eigener Titel und Text', [$e['meldung']['titel'] ?? null, $e['meldung']['text'] ?? null],
+    ['⚠️ Frigate: neu anmelden', 'FrigateHub ist seit ' . date('H:i', $t0) . ' bei Frigate abgemeldet und kann nichts prüfen — bitte in der Instanz neu anmelden.']);
+$e = $W::bewerten($W::bewerten([], ['erreichbar' => false], $t0)['zustand'], ['erreichbar' => false], $t0 + 200);
+$e = $W::bewerten($e['zustand'], $ab, $t0 + 260);
+check('bestehende Störung „antwortet nicht“ wird nach dem Update zu „abgemeldet“', [array_keys($e['probleme']), $e['meldung']['titel'] ?? null], [['anmeldung'], '⚠️ Frigate: neu anmelden']);
+$e = $W::bewerten($e['zustand'], $gut, $t0 + 320);
+check('wieder angemeldet → Entwarnung', [$e['probleme'], $e['meldung']['art'] ?? null], [[], 'entwarnung']);
+check('neue Titel passen in 32 Bytes', [strlen('⛔ Frigate hängt') <= 32, strlen('⚠️ Frigate: neu anmelden') <= 32], [true, true]);
+
 /* ------------------------------------------------------------- Modul */
 
 class TestWaechter extends FrigateHubServer
@@ -237,6 +278,15 @@ class TestWaechter extends FrigateHubServer
         // Ganzzahl = HTTP-Fehler (der Grund steht im privaten $apiFehler des Traits, hier nur „keine Antwort")
         $antwort = (self::$api)($pfad);
         return is_int($antwort) ? null : $antwort;
+    }
+
+    public static int $neustartCode = 200;
+    public static array $geschrieben = [];
+
+    protected function apiSchreiben(string $methode, string $pfad, ?array $json): array
+    {
+        self::$geschrieben[] = $methode . ' ' . $pfad;
+        return ['code' => self::$neustartCode, 'body' => ''];
     }
 
     protected function apiDurchreichen(string $pfad, string $range, int $zeitlimit): array
@@ -347,6 +397,27 @@ check('Speicher übernommen, nur der Alarm ohne Film steht noch', [$text, $s->Ge
 $frigate['stats'] = null;
 $text = $s->AufnahmePruefen();
 check('keine Antwort: Hinweis, noch keine neue Störung', [strpos($s->GetValue('Aufnahmezustand'), 'antwortet') === false, strpos($text, 'nicht erreichbar') !== false], [true, true]);
+
+// Hängendes Frigate: melden, neu starten nur mit Häkchen
+$frigate['stats'] = $ssd + ['cameras' => []];
+$frigate['stats']['service']['storage']['/media/frigate/recordings']['total'] = 117000;
+$frigate['stats']['service']['last_updated'] = $jetzt - 400;
+$haengerLauf = function (bool $auto, int $code) use ($s, $jetzt): array {
+    $GLOBALS['gepusht'] = [];
+    TestWaechter::$geschrieben = [];
+    TestWaechter::$neustartCode = $code;
+    $s->props(['HaengtNeustart' => $auto]);
+    $s->WriteAttributeString('Waechter', json_encode(['stand' => ['wert' => $jetzt - 400, 'gesehen' => $jetzt - 390], 'alarmeBis' => $jetzt - 200]));
+    $s->AufnahmePruefen();
+    $s->AufnahmePruefen();
+    return [TestWaechter::$geschrieben, count($GLOBALS['gepusht']), $GLOBALS['gepusht'][0][1] ?? '', $GLOBALS['gepusht'][0][2] ?? ''];
+};
+$r = $haengerLauf(false, 200);
+check('hängt, Häkchen aus: eine Meldung, kein Neustart', [$r[0], $r[1], $r[2], $s->GetValue('AufnahmeOk')], [[], 1, '⛔ Frigate hängt', false]);
+$r = $haengerLauf(true, 200);
+check('hängt, Häkchen an: genau ein Neustart über die API', [$r[0], $r[1], strpos($r[3], 'FrigateHub startet Frigate jetzt neu.') !== false], [['POST /api/restart'], 1, true]);
+$r = $haengerLauf(true, 403);
+check('Neustart abgelehnt: steht in der Meldung', strpos($r[3], 'Automatischer Neustart fehlgeschlagen (HTTP 403)') !== false, true);
 
 // Häkchen aus
 $s->props(['WaechterAktiv' => false]);

@@ -1,0 +1,12 @@
+{
+  "Frigate has been frozen since %s: no detection and no new events, although it still answers. A restart helps.": "Frigate hängt seit %s: keine Erkennung und keine neuen Ereignisse, obwohl es noch antwortet. Ein Neustart hilft.",
+  "FrigateHub has been signed out of Frigate since %s and cannot check anything — please sign in again in the instance.": "FrigateHub ist seit %s bei Frigate abgemeldet und kann nichts prüfen — bitte in der Instanz neu anmelden.",
+  "⛔ Frigate is frozen": "⛔ Frigate hängt",
+  "⚠️ Frigate: sign in again": "⚠️ Frigate: neu anmelden",
+  "FrigateHub is restarting Frigate now.": "FrigateHub startet Frigate jetzt neu.",
+  "Automatic restart failed (%s) — please restart Frigate yourself.": "Automatischer Neustart fehlgeschlagen (%s) — bitte Frigate selbst neu starten.",
+  "Restart Frigate automatically when it is frozen (at most once per hour)": "Frigate automatisch neu starten, wenn es hängt (höchstens einmal je Stunde)",
+  "The automatic restart only works if Docker starts Frigate again by itself (restart: unless-stopped); otherwise Frigate stays off. On port 8971 the Frigate user needs the \"admin\" role.": "Der automatische Neustart klappt nur, wenn Docker Frigate von selbst wieder startet (restart: unless-stopped), sonst bleibt Frigate aus. Auf Port 8971 braucht der Frigate-Benutzer die Rolle „admin“.",
+  "• 🧊 New in the recording monitor: Frigate can freeze while it still answers and shows seemingly healthy values. If its statistics stand still for 5 minutes, FrigateHub now reports “Frigate is frozen”. If you like, it also restarts Frigate itself (checkbox in the panel “Recording monitor” of the Frigate server, off by default).": "• 🧊 Neu im Aufnahme-Wächter: Frigate kann hängen, obwohl es noch antwortet und scheinbar gesunde Werte zeigt. Steht seine Statistik 5 Minuten still, meldet FrigateHub jetzt „Frigate hängt“. Auf Wunsch startet es Frigate auch selbst neu (Häkchen im Panel „Aufnahme-Wächter“ des Frigate-Servers, ab Werk aus).",
+  "• 🔑 If the sign-in to Frigate has expired, the monitor now says so and asks you to sign in again, instead of reporting that Frigate does not respond.": "• 🔑 Ist die Anmeldung bei Frigate abgelaufen, sagt der Wächter das jetzt und bittet um eine neue Anmeldung, statt „Frigate antwortet nicht“ zu melden."
+}

@@ -105,10 +105,16 @@ prüft deshalb jede Minute über Frigates API (braucht die Frigate-Adresse):
 | Prüfung | Woran er es erkennt |
 |---|---|
 | Frigate antwortet nicht | 3 Minuten keine Antwort der API |
+| Frigate hängt (ab 0.39) | Frigate antwortet noch, aber seine Statistik steht seit 5 Minuten still: keine Erkennung, keine neuen Ereignisse |
+| Abgemeldet (ab 0.39) | Frigate lehnt die Anmeldung seit 3 Minuten ab, der Wächter sieht nichts; in der Instanz neu anmelden |
 | Schreibfehler | neue Fehler beim Ablegen der Aufnahmen in Frigates Protokoll (ab 3 je Prüfung); auf Port 8971 braucht der Frigate-Benutzer dafür die Rolle „admin" |
 | Aufnahmespeicher gewechselt | Größe oder Art des Speichers unter `/media/frigate/recordings` weicht vom gemerkten Stand ab (Platte fehlt, Frigate schreibt auf die Systemplatte) |
 | Alarm ohne Aufnahme | ein Alarm ist seit 2 Minuten vorbei und hat keine Aufnahme |
 | Daueraufnahme steht | neueste Aufnahme älter als 5 Minuten (nur Kameras mit Daueraufnahme) |
+
+Auf Wunsch startet der Wächter ein hängendes Frigate selbst neu (Häkchen, ab Werk aus, höchstens
+einmal je Stunde). Das klappt nur, wenn Docker Frigate von selbst wieder startet
+(`restart: unless-stopped`).
 
 Meldungen gehen an Kachel-Visualisierung, WebFront oder E-Mail: bei jeder neuen Störung, als
 tägliche Erinnerung und als Entwarnung. Ohne Daueraufnahme sind Stunden ohne neue Aufnahme

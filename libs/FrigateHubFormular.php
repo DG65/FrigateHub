@@ -36,6 +36,10 @@ trait FrigateHubFormular
 
     // „Was ist neu": Schlüssel = Version ohne Beta-/Build-Suffix.
     private static $FRIGATEHUB_NEWS_VERSIONS = [
+        '0.39.0' => [
+            '• 🧊 New in the recording monitor: Frigate can freeze while it still answers and shows seemingly healthy values. If its statistics stand still for 5 minutes, FrigateHub now reports “Frigate is frozen”. If you like, it also restarts Frigate itself (checkbox in the panel “Recording monitor” of the Frigate server, off by default).',
+            '• 🔑 If the sign-in to Frigate has expired, the monitor now says so and asks you to sign in again, instead of reporting that Frigate does not respond.',
+        ],
         '0.38.0' => [
             '• 🔑 New: license check for commercial use. Up to 6 FrigateHub cameras nothing changes, FrigateHub stays free for private use. From the 7th camera a notice appears and a 30-day trial starts; after that FrigateHub pauses until a license key is entered (field under “Documentation & help”). Frigate itself keeps alerting, nothing is deleted.',
         ],

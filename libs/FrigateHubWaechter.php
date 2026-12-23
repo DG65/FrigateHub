@@ -19,11 +19,20 @@ require_once __DIR__ . '/FrigateHubText.php';
  *   auf der Systemplatte: Größe/Art von /media/frigate/recordings in /api/stats ändern sich.
  * - Ohne Daueraufnahme (record.continuous.days 0) sind fehlende neue Aufnahmen normal — nur Alarme
  *   und Daueraufnahme-Kameras taugen als Probe.
+ * - Frigate kann hängen, während Container und API weiter antworten (14.–23.12.2026: ws.send() warf
+ *   EBADF, der Verteiler-Thread starb, 9 Tage keine Erkennung). /api/stats liefert dann eingefrorene
+ *   Werte, die gesund aussehen; nur service.last_updated bleibt stehen (sonst neu alle ~15 s).
  */
 class FrigateHubWaechter
 {
     /** So lange darf die API schweigen (Neustart dauert 1–2 min), bevor es eine Störung ist. */
     public const STILLE = 180;
+
+    /** Steht der Zeitstempel der Statistik so lange still, hängt Frigate (normal: neu alle ~15 s, unabhängig von mqtt.stats_interval). */
+    public const HAENGT_NACH = 300;
+
+    /** Abstand zwischen zwei automatischen Neustarts eines hängenden Frigate. */
+    public const NEUSTART_ABSTAND = 3600;
 
     /** Ab so vielen neuen Schreibfehler-Zeilen in einer Prüfung gilt der Speicher als gestört. */
     public const FEHLER_AB = 3;
@@ -57,7 +66,20 @@ class FrigateHubWaechter
     ];
 
     /** Reihenfolge der Störungen in Texten. */
-    private const REIHENFOLGE = ['erreichbar', 'schreibfehler', 'speicher', 'alarm', 'dauer'];
+    private const REIHENFOLGE = ['erreichbar', 'anmeldung', 'haengt', 'schreibfehler', 'speicher', 'alarm', 'dauer'];
+
+    /** Zeitstempel der Statistik aus /api/stats, null = nicht gemeldet. */
+    public static function stand(array $stats): ?int
+    {
+        $t = $stats['service']['last_updated'] ?? null;
+        return is_numeric($t) && (int)$t > 0 ? (int)$t : null;
+    }
+
+    /** Darf ein hängendes Frigate jetzt (wieder) automatisch neu gestartet werden? */
+    public static function neustartFaellig(array $z, int $jetzt): bool
+    {
+        return isset($z['aktiv']['haengt']) && $jetzt - (int)($z['neustart'] ?? 0) >= self::NEUSTART_ABSTAND;
+    }
 
     /** Größe und Art des Aufnahmespeichers aus /api/stats, null = nicht gemeldet. */
     public static function speicher(array $stats): ?array
@@ -222,7 +244,7 @@ class FrigateHubWaechter
      * Eine Prüfung bewerten.
      *
      * $b (Beobachtung):
-     *   erreichbar bool · speicher ?array (speicher()) · protokoll ?array (protokoll()), null = nicht lesbar
+     *   erreichbar bool · anmeldung bool (nur ohne Antwort: Frigate lehnt die Anmeldung ab) · stand ?int (stand()) · speicher ?array (speicher()) · protokoll ?array (protokoll()), null = nicht lesbar
      *   alarme array<int,array{kamera,ende,film:bool}> · alarmeBis int · dauer array<string,float> (Kamera → Ende neueste Aufnahme)
      *
      * @return array{zustand:array,probleme:array<string,string>,meldung:?array{titel:string,text:string,art:string}}
@@ -237,12 +259,28 @@ class FrigateHubWaechter
             $start = (int)($z['stilleSeit'] ?? 0) ?: $jetzt;
             $z['stilleSeit'] = $start;
             if ($jetzt - $start >= self::STILLE) {
-                $texte['erreichbar'] = FrigateHubText::t('Frigate has not responded since %s.', self::zeit($start, $jetzt));
-                $seit['erreichbar'] = $seit['erreichbar'] ?? $start;
+                // Abgemeldet ist nicht „antwortet nicht“: Frigate läuft vielleicht, nur sieht der Wächter nichts.
+                [$art, $andere] = empty($b['anmeldung']) ? ['erreichbar', 'anmeldung'] : ['anmeldung', 'erreichbar'];
+                unset($texte[$andere], $seit[$andere]);
+                $texte[$art] = $art === 'erreichbar'
+                    ? FrigateHubText::t('Frigate has not responded since %s.', self::zeit($start, $jetzt))
+                    : FrigateHubText::t('FrigateHub has been signed out of Frigate since %s and cannot check anything — please sign in again in the instance.', self::zeit($start, $jetzt));
+                $seit[$art] = $seit[$art] ?? $start;
             }
             // Ohne Antwort lässt sich der Rest nicht prüfen: Zustand der übrigen bleibt stehen.
         } else {
-            unset($z['stilleSeit'], $texte['erreichbar'], $seit['erreichbar']);
+            unset($z['stilleSeit'], $texte['erreichbar'], $seit['erreichbar'], $texte['anmeldung'], $seit['anmeldung']);
+
+            // Frigate hängt: Zeitstempel der Statistik ändert sich nicht mehr. Verglichen wird er mit sich selbst
+            // statt mit der Uhr — Symcon und Frigate können auf Rechnern mit abweichender Uhrzeit laufen.
+            $stand = $b['stand'] ?? null;
+            if ($stand === null || $stand !== ($z['stand']['wert'] ?? null)) {
+                $z['stand'] = ['wert' => $stand, 'gesehen' => $jetzt];
+                unset($texte['haengt'], $seit['haengt']);
+            } elseif ($jetzt - (int)$z['stand']['gesehen'] >= self::HAENGT_NACH) {
+                $seit['haengt'] = $seit['haengt'] ?? min($stand, (int)$z['stand']['gesehen']);
+                $texte['haengt'] = FrigateHubText::t('Frigate has been frozen since %s: no detection and no new events, although it still answers. A restart helps.', self::zeit($seit['haengt'], $jetzt));
+            }
 
             // Schreibfehler im Protokoll
             $p = $b['protokoll'] ?? null;
@@ -325,7 +363,9 @@ class FrigateHubWaechter
         $neu = array_diff(array_keys($texte), $alt);
         $letzte = (int)($z['letzteMeldung'] ?? 0);
         if ($neu !== []) {
-            $meldung = ['titel' => FrigateHubText::t('⛔ Frigate recording disrupted'), 'text' => implode(' ', $texte), 'art' => 'stoerung'];
+            $titel = in_array('haengt', $neu, true) ? FrigateHubText::t('⛔ Frigate is frozen')
+                : (array_values($neu) === ['anmeldung'] ? FrigateHubText::t('⚠️ Frigate: sign in again') : FrigateHubText::t('⛔ Frigate recording disrupted'));
+            $meldung = ['titel' => $titel, 'text' => implode(' ', $texte), 'art' => 'stoerung'];
         } elseif ($texte === [] && $alt !== []) {
             $meldung = ['titel' => FrigateHubText::t('✅ Frigate recording OK'), 'text' => FrigateHubText::t('The fault is cleared, Frigate is recording again.'), 'art' => 'entwarnung'];
         } elseif ($texte !== [] && $jetzt - $letzte >= self::ERINNERUNG) {

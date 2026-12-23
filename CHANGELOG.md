@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.39.0 (Build 66) — 23.12.2026
+
+- **Aufnahme-Wächter erkennt ein hängendes Frigate (Ausfall 14.–23.12.2026 bei Dietmar):** `ws.send()` warf „Bad file descriptor“, Frigates Verteiler-Thread starb, danach neun Tage keine Erkennung und keine Ereignisse. Container und API antworteten weiter, `/api/stats` lieferte eingefrorene, gesund aussehende Werte. Neu: Ändert sich `service.last_updated` 5 Minuten nicht (normal alle ~15 s), gilt Frigate als hängend („⛔ Frigate hängt“). Verglichen wird der Zeitstempel mit sich selbst, nicht mit der Uhr (Symcon und Frigate auf verschiedenen Rechnern). Frigate ohne `last_updated`: keine Prüfung. In 0.18.4 steht der auslösende Code unverändert.
+- **Automatischer Neustart, ab Werk aus:** Eigenschaft `HaengtNeustart`, `POST /api/restart` (nicht über MQTT, der Teil ist beim Hänger mit betroffen), höchstens einmal je Stunde. Ergebnis steht in der Meldung.
+- **Abgelaufene Anmeldung ist nicht mehr „Frigate antwortet nicht“:** eigene Störung „FrigateHub ist seit … bei Frigate abgemeldet“ mit eigenem Titel „⚠️ Frigate: neu anmelden“.
+- Prüfstand: `.tools/test-waechter.php` erweitert.
+
 ## 0.38.0 (Build 65) — 08.12.2026
 
 - **Lizenzprüfung wie PV-Prognose/EMS (Entscheidung Dietmar 08.12.2026, über die EMS-Sitzung):** gewerblich bei mehr als 6 angelegten FrigateHub-Kamera-Instanzen (nicht Kameras in Frigate). Baustein `libs/NRGLicense.php` 1.4.0 unverändert aus NRG-Stack-Lizenz, Aufruf `NRGLicense::evaluateCount(…, 'cameras', …)` nur hinter `method_exists` (eine zuerst geladene ältere Kopie ohne evaluateCount gilt zugunsten des Nutzers als frei). Eigener Trait `libs/FrigateHubLizenz.php` in Kamera, Server und Konfigurator.
