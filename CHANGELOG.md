@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.40.0 (Build 68) — 29.12.2026
+
+- **Einrichtungsassistent im Konfigurator (ab Symcon 9.1, Mindestversion bleibt 9.0):** vier Seiten MQTT → Frigate-Adresse → Anmeldung → Ergebnis. Öffnet sich von selbst, solange keine Adresse gespeichert ist, später über „🧙 Einrichtungsassistent“. Eine Adresse ohne Port wird auf 5000 und dann 8971 versucht, http/https wählt der Assistent selbst, fremde Dienste auf dem Port werden erkannt (`/api/version`). Das Ergebnis zeigt die Kameras und aus `/api/config`, ob MQTT eingeschaltet ist und wohin Frigate sendet.
+- Der Assistent füllt nur `ApiUrl` und `ApiBenutzer` im offenen Formular, gespeichert wird mit „Änderungen übernehmen“. Das Passwort wird nie gespeichert; Frigates Zugangsschlüssel liegt bis zum Abschluss im Attribut `AssistentEntwurf`, danach in `ApiZugang`.
+- `FrigateHubApi`: Anmeldeversuch von `Anmelden()` getrennt (`anmeldeversuch()`), Verhalten unverändert.
+- Prüfstand: neu `.tools/test-assistent.php` (82). Am Gerät noch nicht geprüft.
+
 ## 0.39.1 (Build 67) — 29.12.2026
 
 - **Fix (Forum, chbe0602):** „Adresse für IPSView anzeigen“ tat in Kamera- und Server-Instanz nichts. Beginnt die Ausgabe eines Knopfs mit `http://`, öffnet die Konsole sie als Link statt sie anzuzeigen; mit dem Platzhalter `<Symcon-IP>` ist das kein gültiger Link. Beide Knöpfe haben jetzt `'link' => false`. Prüfstand prüft das in beiden Formularen.

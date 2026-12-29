@@ -36,6 +36,9 @@ trait FrigateHubFormular
 
     // „Was ist neu": Schlüssel = Version ohne Beta-/Build-Suffix.
     private static $FRIGATEHUB_NEWS_VERSIONS = [
+        '0.40.0' => [
+            '• 🧙 New in the configurator: a setup assistant (Symcon 9.1 or newer). It finds Frigate at the address you enter, signs in if necessary and shows the cameras found and whether MQTT is switched on in Frigate.',
+        ],
         '0.39.1' => [
             '• 🔧 Fix: “Show address for IPSView” did nothing in the camera and server instance. The address now appears in a window and can be copied.',
         ],

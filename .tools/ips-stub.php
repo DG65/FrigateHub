@@ -44,6 +44,7 @@ class IPSTestState
     public static array $appliedChanges = [];
     public static array $setProperties  = [];
     public static int $runlevel = 10103;
+    public static string $kernelVersion = '9.1';
 
     public static array $instances    = [];
     public static array $sentPackets  = [];
@@ -265,6 +266,11 @@ function IPS_GetMediaContent(int $id): string
 }
 
 /** Symcon läuft (KR_READY), außer ein Prüffall setzt etwas anderes. */
+function IPS_GetKernelVersion(): string
+{
+    return IPSTestState::$kernelVersion;
+}
+
 function IPS_GetKernelRunlevel(): int
 {
     return IPSTestState::$runlevel;

@@ -317,7 +317,11 @@ mqtt:
 
 1. Install FrigateHub from the Module Store.
 2. Create a **Frigate configurator** instance below the MQTT server Frigate sends to.
-3. Enter the Frigate address and apply: `http://192.168.1.20:5000` (no login) or
+3. From Symcon 9.1 on, the **setup assistant** opens: enter the IP address of Frigate, sign in if
+   necessary, finish with **OK** and **Apply changes**. It finds the port itself and shows the cameras
+   found and whether MQTT is switched on in Frigate. The button **🧙 Setup assistant** opens it again later.
+   Continue with step 4.
+   Without the assistant: enter the Frigate address and apply: `http://192.168.1.20:5000` (no login) or
    `https://192.168.1.20:8971` – then enter Frigate user and password and click **Sign in**.
 4. **Create** the cameras you want in the list. The last row **Frigate server** creates the server instance.
 

@@ -6,6 +6,7 @@ require_once __DIR__ . '/../libs/FrigateHubText.php';
 require_once __DIR__ . '/../libs/FrigateHubTopics.php';
 require_once __DIR__ . '/../libs/FrigateHubFormular.php';
 require_once __DIR__ . '/../libs/FrigateHubApi.php';
+require_once __DIR__ . '/../libs/FrigateHubAssistent.php';
 require_once __DIR__ . '/../libs/FrigateHubLizenz.php';
 
 /**
@@ -20,6 +21,7 @@ class FrigateHubKonfigurator extends IPSModule
 {
     use FrigateHubFormular;
     use FrigateHubApi;
+    use FrigateHubAssistent;
     use FrigateHubLizenz;
 
 
@@ -39,6 +41,7 @@ class FrigateHubKonfigurator extends IPSModule
 
         $this->apiRegistrieren();
         $this->registerFormAttributes();
+        $this->assistentRegistrieren();
         // Lizenz (0.38.0): nur Hinweis und Schlüsselfeld, der Konfigurator pausiert nie (Kameras bleiben anlegbar).
         $this->lizenzRegistrieren(false);
     }
@@ -65,10 +68,12 @@ class FrigateHubKonfigurator extends IPSModule
     public function GetConfigurationForm()
     {
         [$status, $werte] = $this->suchen();
+        $assistent = $this->assistentFormular();   // leer vor Symcon 9.1
         $fach = [
             [
                 'type' => 'ExpansionPanel', 'expanded' => true, 'caption' => '🔎  Cameras in Frigate',
                 'items' => [
+                    ...($assistent === [] ? [] : [$assistent['knopf']]),
                     ...$this->apiFormular(FrigateHubText::t('Address and user are passed on to every camera created; the cameras share the login.')),
                     ['type' => 'Label', 'name' => 'Suchstatus', 'caption' => $status],
                     [
@@ -98,6 +103,9 @@ class FrigateHubKonfigurator extends IPSModule
         ];
         // Zwei Fachpanels, kein Formular-Aufbau (SUITE.md 3a erst ab drei)
         $fach[] = $this->apiAnmeldePanel();
+        if ($assistent !== []) {
+            $fach[] = $assistent['popup'];
+        }
         return $this->frigatehubFormular($fach, [], $status);
     }
 

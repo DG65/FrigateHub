@@ -29,6 +29,9 @@ trait FrigateHubApi
     /** Sekunden für eine API-Antwort (Film: Frigate setzt GIF/Clip erst zusammen, dafür länger). */
     private int $apiZeitlimit = 5;
 
+    /** Nur während eines Aufrufs des Einrichtungsassistenten: noch nicht gespeicherte Adresse, die gerade geprüft wird. */
+    private string $apiUrlEntwurf = '';
+
     /** Takt, in dem das Token aufgefrischt wird (ms). Muss unter Frigates refresh_time liegen. */
     private static int $FRIGATEHUB_AUFFRISCHEN = 600000;
 
@@ -103,34 +106,49 @@ trait FrigateHubApi
         if ($this->apiUrl() === '') {
             return $this->anmeldungMelden(FrigateHubText::t('⚠️ First enter a valid Frigate address and apply.'));
         }
-        if ($benutzer === '' || $Passwort === '') {
-            return $this->anmeldungMelden(FrigateHubText::t('⚠️ Please enter user and password.'));
-        }
-        $a = $this->apiAnfrage('POST', '/api/login', ['Content-Type: application/json', 'Accept: application/json'],
-            (string)json_encode(['user' => $benutzer, 'password' => $Passwort]));
-        if ($a['code'] === 404) {
-            return $this->anmeldungMelden(FrigateHubText::t('ℹ️ Frigate has disabled authentication at this address — it works without user and password.'));
-        }
-        if ($a['code'] === 401) {
-            return $this->anmeldungMelden(FrigateHubText::t('⛔ Frigate rejects the user or password.'));
-        }
-        if (self::httpAufHttps($a)) {
-            return $this->anmeldungMelden(FrigateHubText::t('⛔ This port expects https:// — change the address to %s, apply and sign in again.', $this->httpsVorschlag()));
-        }
-        if ($a['code'] === 429) {
-            return $this->anmeldungMelden(FrigateHubText::t('⛔ Too many sign-in attempts — Frigate is blocking briefly, please wait a moment.'));
-        }
-        if ($a['code'] !== 200) {
-            return $this->anmeldungMelden(FrigateHubText::t('⛔ Sign-in failed (%s).', $a['code'] > 0 ? 'HTTP ' . $a['code'] : $a['fehler']));
-        }
-        $zugang = self::zugangAusCookies($a['cookies'], $benutzer);
+        [$zugang, $meldung] = $this->anmeldeversuch($benutzer, $Passwort);
         if ($zugang === null) {
-            return $this->anmeldungMelden(FrigateHubText::t('⛔ Frigate signed in but did not send an access token.'));
+            return $this->anmeldungMelden($meldung);
         }
         $this->zugangSpeichern($zugang);
         $this->WriteAttributeString('Anmeldefehler', '');
         $this->UpdateFormField('Anmeldestatus', 'caption', $this->anmeldestatus());
         return $this->anmeldestatus();
+    }
+
+    /**
+     * POST /api/login an der aktuellen Adresse, speichert nichts. Dritter Wert: true, wenn Frigate dort keine
+     * Anmeldung kennt (404).
+     *
+     * @return array{0:?array,1:string,2:bool} Zugang oder null, Meldung, ohne Anmeldung nutzbar
+     */
+    private function anmeldeversuch(string $benutzer, string $Passwort): array
+    {
+        if ($benutzer === '' || $Passwort === '') {
+            return [null, FrigateHubText::t('⚠️ Please enter user and password.'), false];
+        }
+        $a = $this->apiAnfrage('POST', '/api/login', ['Content-Type: application/json', 'Accept: application/json'],
+            (string)json_encode(['user' => $benutzer, 'password' => $Passwort]));
+        if ($a['code'] === 404) {
+            return [null, FrigateHubText::t('ℹ️ Frigate has disabled authentication at this address — it works without user and password.'), true];
+        }
+        if ($a['code'] === 401) {
+            return [null, FrigateHubText::t('⛔ Frigate rejects the user or password.'), false];
+        }
+        if (self::httpAufHttps($a)) {
+            return [null, FrigateHubText::t('⛔ This port expects https:// — change the address to %s, apply and sign in again.', $this->httpsVorschlag()), false];
+        }
+        if ($a['code'] === 429) {
+            return [null, FrigateHubText::t('⛔ Too many sign-in attempts — Frigate is blocking briefly, please wait a moment.'), false];
+        }
+        if ($a['code'] !== 200) {
+            return [null, FrigateHubText::t('⛔ Sign-in failed (%s).', $a['code'] > 0 ? 'HTTP ' . $a['code'] : $a['fehler']), false];
+        }
+        $zugang = self::zugangAusCookies($a['cookies'], $benutzer);
+        if ($zugang === null) {
+            return [null, FrigateHubText::t('⛔ Frigate signed in but did not send an access token.'), false];
+        }
+        return [$zugang, '', false];
     }
 
     /** Zugangsschlüssel verwerfen. */
@@ -165,7 +183,7 @@ trait FrigateHubApi
     /** Frigate-Adresse ohne Schrägstrich am Ende, leer wenn nicht (gültig) eingetragen. */
     private function apiUrl(): string
     {
-        $url = rtrim(trim((string)$this->ReadPropertyString('ApiUrl')), '/');
+        $url = $this->apiUrlEntwurf !== '' ? $this->apiUrlEntwurf : rtrim(trim((string)$this->ReadPropertyString('ApiUrl')), '/');
         return preg_match('#^https?://[^\s/]+$#', $url) ? $url : '';
     }
 
