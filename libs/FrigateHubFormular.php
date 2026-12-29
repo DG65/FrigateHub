@@ -36,6 +36,9 @@ trait FrigateHubFormular
 
     // „Was ist neu": Schlüssel = Version ohne Beta-/Build-Suffix.
     private static $FRIGATEHUB_NEWS_VERSIONS = [
+        '0.39.1' => [
+            '• 🔧 Fix: “Show address for IPSView” did nothing in the camera and server instance. The address now appears in a window and can be copied.',
+        ],
         '0.39.0' => [
             '• 🧊 New in the recording monitor: Frigate can freeze while it still answers and shows seemingly healthy values. If its statistics stand still for 5 minutes, FrigateHub now reports “Frigate is frozen”. If you like, it also restarts Frigate itself (checkbox in the panel “Recording monitor” of the Frigate server, off by default).',
             '• 🔑 If the sign-in to Frigate has expired, the monitor now says so and asks you to sign in again, instead of reporting that Frigate does not respond.',

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.1 (Build 67) — 29.12.2026
+
+- **Fix (Forum, chbe0602):** „Adresse für IPSView anzeigen“ tat in Kamera- und Server-Instanz nichts. Beginnt die Ausgabe eines Knopfs mit `http://`, öffnet die Konsole sie als Link statt sie anzuzeigen; mit dem Platzhalter `<Symcon-IP>` ist das kein gültiger Link. Beide Knöpfe haben jetzt `'link' => false`. Prüfstand prüft das in beiden Formularen.
+
 ## 0.39.0 (Build 66) — 23.12.2026
 
 - **Aufnahme-Wächter erkennt ein hängendes Frigate (Ausfall 14.–23.12.2026 bei Dietmar):** `ws.send()` warf „Bad file descriptor“, Frigates Verteiler-Thread starb, danach neun Tage keine Erkennung und keine Ereignisse. Container und API antworteten weiter, `/api/stats` lieferte eingefrorene, gesund aussehende Werte. Neu: Ändert sich `service.last_updated` 5 Minuten nicht (normal alle ~15 s), gilt Frigate als hängend („⛔ Frigate hängt“). Verglichen wird der Zeitstempel mit sich selbst, nicht mit der Uhr (Symcon und Frigate auf verschiedenen Rechnern). Frigate ohne `last_updated`: keine Prüfung. In 0.18.4 steht der auslösende Code unverändert.

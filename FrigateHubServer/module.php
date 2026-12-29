@@ -927,7 +927,8 @@ class FrigateHubServer extends IPSModule
                     ['type' => 'NumberSpinner', 'name' => 'KachelTakt', 'caption' => 'Reload live images every', 'suffix' => 's', 'minimum' => 1, 'maximum' => 60],
                     ['type' => 'Label', 'caption' => 'IPSView or browser: enter the address from "Show address for IPSView" as a web page element (replace <Symcon-IP>). Reachable without a Symcon login, therefore only with a key; a new key invalidates old addresses.'],
                     ['type' => 'RowLayout', 'items' => [
-                        ['type' => 'Button', 'caption' => 'Show address for IPSView', 'onClick' => 'echo FRIGS_SeiteAdresse($id);'],
+                        // link false: Beginnt die Ausgabe mit http://, öffnet die Konsole sie sonst als Link (Forum 144813/6, 29.12.2026)
+                        ['type' => 'Button', 'caption' => 'Show address for IPSView', 'onClick' => 'echo FRIGS_SeiteAdresse($id);', 'link' => false],
                         ['type' => 'Button', 'caption' => 'Renew tile key', 'onClick' => 'echo FRIGS_KachelSchluesselErneuern($id);'],
                     ]],
                 ],

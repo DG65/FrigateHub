@@ -753,7 +753,8 @@ class FrigateHubKamera extends IPSModule
                     ['type' => 'Label', 'name' => 'Videostatus', 'caption' => $this->videostatus()],
                     ['type' => 'Label', 'caption' => FrigateHubText::t('The images go through the WebHook %s with a secret key of this instance. If an image address was passed on, a new key invalidates it.', $this->hookPfad())],
                     ['type' => 'Label', 'caption' => 'IPSView or browser: the same interface is available as a standalone page. In IPSView create a web page element (WebView) and enter the address from "Show address for IPSView" (replace <Symcon-IP> with the address of the Symcon server, 3777 is Symcon\'s default port).'],
-                    ['type' => 'Button', 'caption' => 'Show address for IPSView', 'onClick' => 'echo FRIG_SeiteAdresse($id);'],
+                    // link false: Beginnt die Ausgabe mit http://, öffnet die Konsole sie sonst als Link (Forum 144813/6, 29.12.2026)
+                    ['type' => 'Button', 'caption' => 'Show address for IPSView', 'onClick' => 'echo FRIG_SeiteAdresse($id);', 'link' => false],
                     ['type' => 'CheckBox', 'name' => 'SeiteBedienung', 'caption' => 'Switches (detection, recording, snapshots) can be operated on the standalone page'],
                     ['type' => 'Label', 'caption' => '⚠️ The page is reachable without Symcon login: whoever knows the address with key sees the camera. Do not pass on the address; if in doubt, renew the key (then enter the new address in IPSView). Alternatively use the instance\'s variables directly in IPSView, then the IPSView login applies.'],
                     ['type' => 'Button', 'caption' => 'Renew tile key', 'onClick' => 'echo FRIG_KachelSchluesselErneuern($id);'],

@@ -410,6 +410,13 @@ $k->props(['SeiteBedienung' => false]);
 check('Formular: IPSView-Knopf statt Schlüssel', [strpos((string)$k->GetConfigurationForm(), 'FRIG_SeiteAdresse') !== false,
     strpos($k->SeiteAdresse(), '/hook/frigatehub1?seite=1&k=' . $ks) !== false], [true, true]);
 
+// Die Konsole öffnet Ausgaben mit http:// als Link, wenn „link“ fehlt: Die Adresse mit <Symcon-IP> erschien nie (Forum 29.12.2026)
+$knopf = function (string $datei, string $aufruf): bool {
+    return preg_match('/' . preg_quote($aufruf, '/') . "', 'link' => false\\]/", (string)file_get_contents(__DIR__ . '/../' . $datei)) === 1;
+};
+check('Knopf „Adresse für IPSView“ zeigt an statt zu öffnen (Kamera, Server)', [$knopf('FrigateHubKamera/module.php', 'echo FRIG_SeiteAdresse($id);'),
+    $knopf('FrigateHubServer/module.php', 'echo FRIGS_SeiteAdresse($id);')], [true, true]);
+
 /* ------------------------------------------------------------- Archiv, Zeitraum, Aktionen */
 
 check('Tag gültig', FrigateHubTopics::tagBeginn('2026-10-29'), mktime(0, 0, 0, 10, 29, 2026));
